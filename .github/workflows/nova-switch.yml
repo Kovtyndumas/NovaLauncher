@@ -26,3 +26,23 @@ jobs:
           name: NovaSwitch-preview
           path: switch/NovaSwitch.nro
           if-no-files-found: error
+
+  jvm-host-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Test JNI host with a real JVM
+        run: |
+          mkdir -p /tmp/nova-java
+          javac -d /tmp/nova-java switch/tests/JavaSmoke.java
+          c++ -std=c++17 -Wall -Wextra -pedantic \
+            -I"$JAVA_HOME/include" -I"$JAVA_HOME/include/linux" \
+            switch/source/jvm_host.cpp switch/tests/jvm_test.cpp \
+            -L"$JAVA_HOME/lib/server" -Wl,-rpath,"$JAVA_HOME/lib/server" -ljvm \
+            -o /tmp/nova-jvm-test
+          /tmp/nova-jvm-test /tmp/nova-java

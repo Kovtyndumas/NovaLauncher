@@ -2,7 +2,7 @@
 
 This is the initial native Switch frontend and Java runtime selection layer.
 It is a development preview. It does not start Minecraft, include a JVM, or
-install mods yet. The desktop Nova application remains unchanged.
+install mods yet. The source includes a JNI host for a future linked JVM. The desktop Nova application remains unchanged.
 
 ## Build
 
@@ -38,6 +38,19 @@ Optional descriptors can be placed at
 Descriptors are declarations only. They do not install or verify a JVM.
 The preview displays a matching declaration only when both the ABI and
 major version match. It cannot execute Java.
+
+## Java host
+
+`source/jvm_host.cpp` creates a JVM through the JNI invocation API and calls
+a Java main method with UTF-8 arguments converted to UTF-16. The hosted CI
+test links it against a real desktop JDK. This does not validate Switch JVM
+compatibility. The preview NRO does not link this host yet.
+
+A Switch build must link a compatible port of OpenJDK and its native
+libraries, provide the classpath and JVM options, and call the host from
+an appropriate worker thread. JVM shutdown and native service lifetime
+need device testing. The desktop JDK cannot be copied onto the SD card
+and executed on Switch.
 
 ## Remaining work
 
